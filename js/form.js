@@ -10,7 +10,8 @@ export function jalanKeluar(pesan) {
   return TUJUAN.filter(([pola, , ke]) => pola.test(pesan) && ke !== (location.hash || '#/')).slice(0, 2).map(([, label, ke]) => link(label, ke, 'btn--small'));
 }
 export function isiPesan(el, pesan) {
-  fill(el, h('span', {}, pesan), actions(jalanKeluar(pesan)));
+  const keluar = jalanKeluar(pesan);
+  fill(el, h('span', {}, pesan), keluar.length ? actions(keluar) : null);
   el.hidden = false;
 }
 
@@ -63,7 +64,9 @@ export function halamanIsian({ kunci, judul, rec, awal, bangun, simpan, pulang, 
     if (!tersentuh()) keluar();
     else dialog('Buang isian ini?', h('p', {}, 'Isian yang belum disimpan di halaman ini akan hilang.'), [['Buang isian', keluar, 'btn--bahaya']], 'Lanjut mengisi');
   };
-  const form = h('form', { novalidate: true, class: 'isian', onsubmit: (e) => { e.preventDefault(); kirim(); } },
+  const form = h('form', { novalidate: true, class: 'isian', onsubmit: (e) => { e.preventDefault(); kirim(); },
+    // tolakan lama hilang begitu isiannya diubah, kecuali yang memuat jalan keluar
+    oninput: () => { if (!pesan.querySelector('.btn')) pesan.hidden = true; } },
     app.contoh ? note('Ini data contoh. Isian di sini DIBUANG saat keluar dari contoh.') : null,
     basi ? h('div', { class: 'problem' }, h('p', {}, 'Data ini berubah sejak kamu mulai mengisi (mungkin di tab lain). Isianmu masih ada, tetapi tidak akan menimpa.'),
       actions(button('Buang isianku, ambil data terbaru', buang, '', { id: 'ambil-baru' })))

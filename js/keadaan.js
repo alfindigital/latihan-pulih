@@ -1,18 +1,19 @@
 // Putusan satu latihan, keadaan tiap data penting, dan urutan halaman pertama. Murni.
 import { jadwal, tulisJadwal } from './waktu.js';
 import { tulisHari } from './tanggal.js';
+import { tulisBulat } from './angka.js';
 import { NAMA_TIGA } from './skema.js';
 
 const semuaSama = (l) => !!l.hasil && l.hasil.sama === l.hasil.jumlah;
 export const berhasil = (l) => semuaSama(l) && l.sumber === 'pulih';
-export const kalimatSama = (r) => `${r.sama} dari ${r.jumlah} isinya sama persis`;
+export const kalimatSama = (r) => `${tulisBulat(r.sama)} dari ${tulisBulat(r.jumlah)} isinya sama persis`;
 export const putusan = (l) => (berhasil(l) ? 'Berhasil' : semuaSama(l) ? 'Belum membuktikan pemulihan' : 'Belum berhasil');
 // Apa yang kurang, satu alasan per butir. Kosong = berhasil.
 export function kekurangan(l) {
   const r = l.hasil, out = [];
-  if (r.belum) out.push(`${r.belum} belum kembali`);
-  if (r.takbaca) out.push(`${r.takbaca} tidak bisa dibaca`);
-  if (r.beda) out.push(`${r.beda} isinya berbeda${r.kosong ? ` (${r.kosong} di antaranya kosong)` : ''}`);
+  if (r.belum) out.push(`${tulisBulat(r.belum)} belum kembali`);
+  if (r.takbaca) out.push(`${tulisBulat(r.takbaca)} tidak bisa dibaca`);
+  if (r.beda) out.push(`${tulisBulat(r.beda)} isinya berbeda${r.kosong ? ` (${tulisBulat(r.kosong)} di antaranya kosong)` : ''}`);
   if (l.sumber === 'asli') out.push('yang diperiksa dari folder asli, jadi belum membuktikan pemulihan');
   if (l.sumber === 'ragu') out.push('asal berkasnya tidak yakin, jadi belum membuktikan pemulihan');
   return out;

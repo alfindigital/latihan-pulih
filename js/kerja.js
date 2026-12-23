@@ -29,6 +29,7 @@ async function coba(k) {
   } catch (err) {
     k.tahap = 'gagal';
     k.pesan = jelaskan(err);
+    k.buntu = /di tab lain/.test(k.pesan); // latihannya sudah berubah: mengulang simpan pasti ditolak lagi
   }
   await hooks.segar(k.hash);
 }
@@ -115,15 +116,15 @@ async function dariSeret(dt) {
   for (const e of awal) await telusuri(e, e.name);
   return out;
 }
-// terima(mentah) boleh menolak. folder: tawarkan juga memilih satu folder.
-export function pemilih(id, { folder = false, mati = false, terima }) {
+// terima(mentah) boleh menolak. folder: tawarkan juga memilih satu folder. utama: kelas tombol pertamanya.
+export function pemilih(id, { folder = false, mati = false, utama = 'btn--primary', terima }) {
   const satu = (akhir, label, attrs, cls) => {
     const el = h('input', { type: 'file', id: `${id}-${akhir}`, class: 'tersembunyi', tabindex: '-1', 'aria-hidden': 'true', multiple: true, disabled: mati, ...attrs });
     el.addEventListener('change', () => { const l = dariInput(el); el.value = ''; if (l.length) terima(l); });
     return [el, button(label, () => el.click(), cls, { id: `${id}-${akhir}-tombol`, disabled: mati })];
   };
   const bisaFolder = folder && 'webkitdirectory' in HTMLInputElement.prototype;
-  const kotak = h('div', { class: 'pemilih' }, actions(bisaFolder ? satu('folder', 'Pilih satu folder', { webkitdirectory: true }, 'btn--primary') : null, satu('berkas', 'Pilih berkas', {}, bisaFolder ? '' : 'btn--primary')),
+  const kotak = h('div', { class: 'pemilih' }, actions(bisaFolder ? satu('folder', 'Pilih satu folder', { webkitdirectory: true }, utama) : null, satu('berkas', 'Pilih berkas', {}, bisaFolder ? '' : utama)),
     h('p', { class: 'hint' }, `Atau seret ${folder ? 'berkas atau foldernya' : 'berkasnya'} ke kotak ini.${bisaFolder ? ' Browser mungkin memakai kata "upload" saat bertanya. Berkasnya tidak dikirim ke mana pun.' : ''}`));
   if (!mati) {
     kotak.addEventListener('dragover', (e) => { e.preventDefault(); kotak.classList.add('pemilih--siap'); });

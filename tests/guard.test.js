@@ -29,7 +29,7 @@ test('tidak ada anjuran menghapus, memindah, atau menimpa berkas asli', () => {
   let n = 0;
   for (const f of LAYAR) {
     for (const k of kalimat(f)) {
-      if (/\b(asli|aslinya)\b/i.test(k) && /hapus|pindah|timpa|ganti(?!an)|buang/i.test(k)) { n += 1; assert.match(k, /jangan|tidak disentuh/i, `${f}: ${k}`); }
+      if (/\b(asli|aslinya)\b/i.test(k) && /hapus|[pm]indah|[tn]impa|\bganti(?!an)|buang/i.test(k)) { n += 1; assert.match(k, /jangan|tidak disentuh/i, `${f}: ${k}`); }
       if (/\s/.test(k) && /\b(hapus|menghapus|pindahkan|memindahkan|timpa|menimpa)\b/i.test(k)) assert.match(k, BOLEH, `${f}: ${k}`);
       // tiap ajakan memulihkan menyebut folder baru dan larangannya
       if (/\b(salin|unduh|simpan|ambil|pulihkan)\b[^.]*\bke folder baru\b/i.test(k) && f !== 'js/contoh.js') assert.match(k, /jangan menimpa yang asli/, `${f}: ${k}`);
@@ -41,7 +41,7 @@ test('tidak ada anjuran menghapus, memindah, atau menimpa berkas asli', () => {
   for (const x of cara) assert.match(x, /folder baru.*jangan menimpa yang asli/);
 });
 test('penjaga anjuran itu sendiri menangkap kalimat yang salah', () => {
-  for (const k of ['Hapus dulu yang asli, lalu pulihkan', 'Pindahkan berkas asli ke tempat lain']) assert.ok(/\b(asli|aslinya)\b/i.test(k) && /hapus|pindah|timpa/i.test(k) && !/jangan|tidak disentuh/i.test(k));
+  for (const k of ['Hapus dulu yang asli, lalu pulihkan', 'Pindahkan berkas asli ke tempat lain', 'Pulihkan dengan menimpa yang asli', 'Coba memindahkan berkas asli dulu']) assert.ok(/\b(asli|aslinya)\b/i.test(k) && /hapus|[pm]indah|[tn]impa/i.test(k) && !/jangan|tidak disentuh/i.test(k));
 });
 test('tidak ada em dash atau emoji', () => {
   for (const f of all) assert.ok(!read(f).includes('\u2014'), f);

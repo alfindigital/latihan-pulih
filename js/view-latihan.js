@@ -125,7 +125,7 @@ async function layarAsli(s, l) {
   const rinci = l.asli ? await repo().rincian(l.id) : null;
   return [h('p', {}, 'Boleh dilewati. Pilih berkas aslinya untuk melihat apakah ada yang ikut berubah selama latihan.'),
     l.asli ? [h('p', { class: 'angka-besar', id: 'ringkas-asli' }, kalimatAsli(l.asli)), l.asli.beda ? hint(bedaAsli(l)) : null, daftarRinci(l.asli, rinci?.asli, { kiri: 'Tercatat', kanan: 'Sekarang', asli: true })] : hint('Berkas asli: belum diperiksa.'),
-    pemilih('asli', { folder: !!l.data, terima: periksa(s, l, 'asli') }),
+    pemilih('asli', { folder: !!l.data, utama: '', terima: periksa(s, l, 'asli') }),
     actions(button(l.asli ? 'Selesai, lihat hasil' : 'Lewati, lihat hasil', () => lakukan(() => repo().selesaikan(l.id, l.v)), 'btn--primary', { id: 'selesai' }), mundur(l)), hint('Sesudah selesai, hasilnya dibekukan dan tidak berubah lagi.')];
 }
 
@@ -141,7 +141,7 @@ async function layarHasil(s, l) {
   return [h('p', { class: 'remah' }, h('a', { href: d ? `#/penting/${d.id}` : '#/', id: 'kembali', class: 'tautan' }, `Kembali ke ${d ? d.nama : 'Latihan'}`)),
     h('div', { class: `rambu ${berhasil(l) ? 'rambu--ya' : 'rambu--belum'}` }, h('h1', {}, kalimatSama(l.hasil)), h('p', { class: 'putusan' }, `${putusan(l)}${kurang.length ? ':' : '.'}`), kurang.length ? h('ul', {}, kurang.map((x) => h('li', {}, x))) : null,
       h('p', { class: 'rambu-ket' }, `${l.nama}, ${tulisHari(l.tgl)}`)),
-    h('div', { class: 'saran' }, h('h2', {}, 'Langkah berikutnya'), h('p', {}, saran(l)), actions(d ? [link('Lembar pulih', `#/penting/${d.id}/lembar`, berhasil(l) ? 'btn--primary' : '', { id: 'ke-lembar' }), link(`Buka ${d.nama}`, `#/penting/${d.id}`)] : link('Catat data penting', '#/penting/baru', 'btn--primary', { id: 'data-baru' }))),
+    h('div', { class: 'saran' }, h('h2', {}, 'Langkah berikutnya'), h('p', {}, saran(l)), actions(d ? [link('Lembar pulih', `#/penting/${d.id}/lembar`, berhasil(l) ? 'btn--primary' : '', { id: 'ke-lembar' }), link(`Buka ${d.nama}`, `#/penting/${d.id}`)] : link('Catat data penting', '#/penting/baru', berhasil(l) ? 'btn--primary' : '', { id: 'data-baru' }))),
     section('Waktu', daftarBaris([['Lama pemulihan', tulisLamaL(l)], ['Mulai', tulisWaktu(l.mulai)], ['Semua kembali', tulisWaktu(l.kembali)]]),
       lamaPulih(l) === null ? hint('Jam perangkat mundur, atau waktunya lebih dari 7 hari.') : null, banding ? h('p', {}, h('b', {}, banding)) : null,
       l.wakil ? note(h('b', {}, 'Waktunya tidak mewakili: '), l.wakil) : null, h('p', {}, kalimatUmur(l)),

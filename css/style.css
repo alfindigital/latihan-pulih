@@ -207,6 +207,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.65); }
 }
 
 @page { size: A4 portrait; margin: 16mm; }
+td { vertical-align: baseline; }
+td .tautan { white-space: nowrap; }
+
 @media print {
   :root, :root[data-theme="gelap"], :root:not([data-theme="terang"]) { color-scheme: light; --bg: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #333333; --line: #888888; --tepi: #000000; --bad: #000000; --bad-bg: #ffffff; --note-bg: #ffffff; --warn-bg: #ffffff; --rambu: #ffffff; --on-rambu: #000000; }
   body { background: #ffffff; padding: 0; font-size: 11pt; }
