@@ -1,0 +1,13 @@
+{
+  "name": "latihan-pulih",
+  "version": "1.0.0",
+  "description": "Memandu latihan memulihkan berkas dari cadangan, lalu membandingkan isinya dengan yang asli. Di satu perangkat, tanpa server.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tools/test.js",
+    "start": "node tools/serve.js",
+    "icons": "node tools/make-icons.js"
+  }
+}
