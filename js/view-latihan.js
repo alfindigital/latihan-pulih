@@ -115,8 +115,8 @@ async function layarPeriksa(s, l) {
       l.sumber ? ragu : hint('Jawab dulu, baru berkasnya bisa dipilih.'), pemilih('hasil', { folder: !!l.data, mati: !l.sumber, terima: periksa(s, l, 'hasil') }), actions(mundur(l))];
   }
   const rinci = await repo().rincian(l.id);
-  return [h('p', { class: 'angka-besar', id: 'ringkas-hasil' }, kalimatSama(l.hasil)), daftarRinci(l.hasil, rinci?.hasil), bedaKenapa(l), lainnya(l.hasil) ? hint(lainnya(l.hasil)) : null, asal,
-    hint('Kalau jawabannya diganti, hasil di atas dikosongkan dan berkasnya dipilih lagi.'),
+  return [h('p', { class: 'angka-besar', id: 'ringkas-hasil' }, kalimatSama(l.hasil)), daftarRinci(l.hasil, rinci?.hasil), bedaKenapa(l), lainnya(l.hasil) ? hint(lainnya(l.hasil)) : null,
+    l.sumber ? [h('p', { id: 'asal-kini' }, 'Diambil dari: ', h('b', {}, SUMBER[l.sumber]), '.'), hint('Salah jawab? Tekan "Periksa berkas lain". Hasil ini dikosongkan, lalu kamu menjawab dan memilih berkasnya lagi.')] : asal,
     ragu,
     actions(button('Lanjut', () => lakukan(() => repo().keLangkah(l.id, l.v, 5)), 'btn--primary', { id: 'maju' }), button('Periksa berkas lain', () => lakukan(() => repo().periksaLagi(l.id, l.v)), '', { id: 'periksa-lagi' }), mundur(l)),
     l.hasil.belum ? hint('Masih mau memulihkan yang belum kembali? Buka langkah sebelumnya dan teruskan waktunya, supaya lamanya tetap jujur.') : null];

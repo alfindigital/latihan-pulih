@@ -49,7 +49,7 @@ export function viewAwal(s) {
 
 export const tabelRiwayat = (l, denganNama = false) => table(`${tulisBulat(l.length)} latihan`, ['Tanggal', ...(denganNama ? ['Data'] : []), 'Hasil', 'Lama', 'Tempat cadangan'], l.map((x) => {
   const lama = lamaPulih(x);
-  return [h('a', { href: `#/latihan/${x.id}`, class: 'tautan' }, tulisHari(x.tgl)), ...(denganNama ? [x.nama] : []), `${putusan(x)}, ${kalimatSama(x.hasil)}`, `${lama === null ? 'tidak bisa dihitung' : tulisLama(lama)}${x.wakil ? ' (tidak mewakili)' : ''}`, x.ket ? `${TEMPAT[x.tempat]}: ${x.ket}` : TEMPAT[x.tempat]];
+  return [h('a', { href: `#/latihan/${x.id}`, class: 'tautan' }, tulisHari(x.tgl)), ...(denganNama ? [x.nama] : []), `${putusan(x)}, ${kalimatSama(x.hasil)}${x.lewat ? `, ${tulisBulat(x.lewat)} tidak ikut diperiksa` : ''}`, `${lama === null ? 'tidak bisa dihitung' : tulisLama(lama)}${x.wakil ? ' (tidak mewakili)' : ''}`, x.ket ? `${TEMPAT[x.tempat]}: ${x.ket}` : TEMPAT[x.tempat]];
 }));
 export function viewRiwayat(s) {
   const l = riwayat(s);

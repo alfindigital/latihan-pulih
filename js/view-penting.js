@@ -56,7 +56,7 @@ function bagianSidik(s, d) {
   const terang = hint('Sidik adalah nama, letak, ukuran, tanggal ubah, dan kode SHA-256 tiap berkas. Isi berkasnya tidak disimpan.');
   if (!m) return section('Sidik berkas', d.sidik ? peringatan('Sidiknya rusak atau hilang dari penyimpanan. Catat lagi dari berkas aslinya.') : h('p', {}, 'Pilih berkas asli data ini. Sidiknya dipakai membandingkan saat latihan.'), terang, pilih);
   return section('Sidik berkas', h('p', { id: 'sidik-kini' }, h('b', {}, `${tulisBulat(m.jumlah)} berkas, ${tulisUkuran(m.byte)}`), `, sidik dicatat ${tulisHari(hariDari(m.at))}.`),
-    h('p', { id: 'sidik-cocokkan' }, `Pastikan foldermu memang berisi ${tulisBulat(m.jumlah + m.lewat + m.sampah)} berkas. Browser bisa melewati folder yang tidak boleh dibuka atau yang letaknya terlalu dalam, tanpa memberi tahu aplikasi.`), terang,
+    h('p', { id: 'sidik-cocokkan' }, `Saat sidik dicatat, browser memberi ${tulisBulat(m.jumlah + m.lewat + m.sampah)} berkas. Kalau yang kamu pilih waktu itu lebih banyak, ada yang terlewat: folder yang tidak boleh dibuka atau letaknya terlalu dalam bisa hilang tanpa pemberitahuan.`), terang,
     m.lewat ? hint(`${tulisBulat(m.lewat)} berkas tidak bisa dibaca saat itu dan tidak ikut.`) : null, m.sampah ? hint(`${tulisBulat(m.sampah)} berkas sistem dilewati.`) : null,
     h('details', { id: 'sidik-baru' }, h('summary', {}, 'Catat sidik baru'), h('p', {}, 'Lakukan sesudah berkasnya banyak berubah. Sidik yang sekarang diganti. Latihan yang sedang berjalan tetap memakai sidik lama.'), pilih));
 }

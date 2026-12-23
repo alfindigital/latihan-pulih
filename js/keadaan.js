@@ -25,7 +25,7 @@ export function saran(l) {
   const r = l.hasil;
   const lagi = 'pulihkan lagi ke folder baru, jangan menimpa yang asli';
   if (r.belum) return `Buka cadanganmu dan lihat apakah berkas yang belum kembali memang ada di situ. Kalau ada, ${lagi}. Kalau tidak ada, cara mencadangkannya yang perlu dibetulkan.`;
-  if (r.takbaca) return `Coba salin berkas yang tidak bisa dibaca itu dari cadangan sekali lagi, ke folder baru, jangan menimpa yang asli. Lalu latihan lagi.`;
+  if (r.takbaca) return `Coba salin berkas yang tidak bisa dibaca itu dari cadangan sekali lagi, ke folder baru yang letaknya pendek (misalnya langsung di dalam Dokumen), jangan menimpa yang asli. Lalu latihan lagi.`;
   if (r.beda) return 'Buka berkas yang berbeda itu dari folder hasil pemulihan dengan programnya, lalu bandingkan isinya dengan yang asli.';
   if (l.sumber !== 'pulih') return `Ulangi latihannya: ${lagi}, lalu pilih berkas dari folder baru itu.`;
   return l.data ? 'Simpan lembar pulih di luar komputer ini, supaya langkahnya masih ada saat komputernya rusak.' : 'Lanjutkan dengan berkas usahamu sendiri: catat satu data penting, lalu latih memulihkannya.';
