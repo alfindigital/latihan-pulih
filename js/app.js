@@ -148,7 +148,8 @@ hooks.kabar = (t) => {
 };
 hooks.urung = (teks, fn) => { urung = { teks, fn, contoh: app.contoh }; fokusUrung = true; };
 hooks.buangUrung = () => { urung = null; };
-hooks.ganti = hentikan;
+// Pindah antara data asli dan contoh, juga dari tab lain: penghitungan yang berjalan tidak boleh lenyap diam-diam.
+hooks.ganti = () => { if (pekerjaan()) { hentikan(); hooks.kabar('Penghitungan berkas dihentikan karena aplikasi masuk atau keluar dari data contoh. Tidak ada yang disimpan.'); } };
 hooks.segar = (hash) => (location.hash === hash ? render() : segarkan());
 hooks.lain = async (jenis) => {
   if (jenis === 'mode') { if (dlg.open) dlg.close(); urung = null; await buka(); await render(); return; }
