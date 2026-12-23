@@ -4,7 +4,7 @@ import { app, aksi, hooks } from './ctx.js';
 import { halamanIsian, konfirmasi, tidakAda, pilihan } from './form.js';
 import { tandaPeriksa } from './repo.js';
 import { cocokkan, ringkaskan, BERMASALAH } from './cocok.js';
-import { namaLatihan, putusan, kekurangan, kalimatSama, saran, berhasil, sidikDiganti } from './keadaan.js';
+import { namaLatihan, putusan, kekurangan, tidakIkut, kalimatSama, saran, berhasil, sidikDiganti } from './keadaan.js';
 import { lamaPulih, umurCadangan, tulisLama, tulisWaktu, bandingBatas, keIsian } from './waktu.js';
 import { tulisHari, hariDari } from './tanggal.js';
 import { tulisBulat, tulisUkuran } from './angka.js';
@@ -33,22 +33,24 @@ const buang = (s, l) => h('p', { class: 'kaki' }, button('Hapus latihan ini dari
 }), 'btn--small btn--bahaya', { id: 'hapus' }));
 
 // ---------- langkah 1 ----------
+const daftarUnduh = (l, bekal) => h('ul', { class: 'daftar-unduh' }, bekal.map((b, i) => h('li', {}, h('div', {}, h('b', {}, JENIS_TIGA[i][0]), h('small', {}, `${b.nama}, ${tulisUkuran(b.isi.length)}`)),
+  button(l.unduh[i] ? 'Simpan lagi' : `Simpan ${JENIS_TIGA[i][0].toLowerCase()}`, () => lakukan(async () => { unduh(b.nama, b.isi, JENIS_TIGA[i][1]); await repo().tandaiUnduh(l.id, i); }, `${b.nama} dikirim ke folder unduhan.`), l.unduh[i] ? '' : 'btn--primary', { id: `unduh-${i}`, 'aria-label': `Simpan ${b.nama}${l.unduh[i] ? ' lagi' : ''}` }))));
 async function layarSimpan(s, l) {
   const bekal = await repo().bekal(l.id);
   return [h('p', {}, 'Simpan ketiganya di satu folder. Isinya karangan, dan kodenya ', h('b', {}, l.kode), ' hanya untuk latihan ini.'),
-    h('ul', { class: 'daftar-unduh' }, bekal.map((b, i) => h('li', {}, h('div', {}, h('b', {}, JENIS_TIGA[i][0]), h('small', {}, `${b.nama}, ${tulisUkuran(b.isi.length)}`)),
-      button(l.unduh[i] ? 'Simpan lagi' : `Simpan ${JENIS_TIGA[i][0].toLowerCase()}`, () => lakukan(async () => { unduh(b.nama, b.isi, JENIS_TIGA[i][1]); await repo().tandaiUnduh(l.id, i); }, `${b.nama} dikirim ke folder unduhan.`), l.unduh[i] ? '' : 'btn--primary', { id: `unduh-${i}`, 'aria-label': `Simpan ${b.nama}${l.unduh[i] ? ' lagi' : ''}` })))),
+    daftarUnduh(l, bekal),
     hint('Jangan diubah atau dibuka lalu disimpan ulang, supaya isinya tetap sama.'),
     actions(button('Ketiganya sudah kusimpan', () => lakukan(() => repo().keLangkah(l.id, l.v, 2)), l.unduh.includes(false) ? '' : 'btn--primary', { id: 'maju' }))];
 }
 // ---------- langkah 2 ----------
-function layarCadangan(s, l) {
-  const d = s.data.get(l.data);
+async function layarCadangan(s, l) {
+  const d = s.data.get(l.data), bekal = l.data ? null : await repo().bekal(l.id);
   return halamanIsian({
     kunci: `cadangan:${l.id}`, judul: '', rec: l, asal: '#/', label: 'Lanjut memulihkan', batalLabel: 'Nanti saja', kabar: '',
     awal: () => ({ tempat: l.tempat, ket: l.ket, tahu: l.tahu, waktu: l.cadanganAt === null ? '' : keIsian(l.cadanganAt) }),
     atas: [l.data ? h('p', {}, 'Pakai cadangan yang sudah ada, atau buat yang baru dengan cara biasa. Lalu isi dari mana kamu akan memulihkannya.') : h('p', {}, 'Cadangkan tiga berkas itu dengan cara yang biasa kamu pakai. Sesudah itu isi tempatnya.'),
-      d ? note(h('b', {}, 'Tempat yang kamu catat: '), d.cadangan.join(' / ')) : null],
+      d ? note(h('b', {}, 'Tempat yang kamu catat: '), d.cadangan.join(' / ')) : null,
+      bekal ? h('details', { id: 'unduh-lagi' }, h('summary', {}, 'Simpan ulang tiga berkasnya'), daftarUnduh(l, bekal)) : null],
     bangun: (f, gambar) => [pilihan('Tempat cadangan', 'tempat', f, 'tempat', TEMPAT, () => gambar('tempat')), field(f.tempat === 'lain' ? 'Tempatnya apa' : 'Tepatnya di mana (opsional)', teks('ket', f, 'ket', { maxlength: '200' }), 'Contoh: flashdisk merah di laci kasir'),
       radio('tahu', 'Kapan cadangan itu dibuat?', f, 'tahu', Object.entries(TAHU), (v) => gambar(`tahu-${v}`)), f.tahu === 'ya' ? field('Waktu cadangan dibuat', waktu('waktu', f, 'waktu', { type: 'datetime-local' }), 'Tanggal dan jam. Perkiraan terdekat sudah cukup.') : null],
     simpan: (f) => repo().isiCadangan(f), pulang: () => `#/latihan/${l.id}`,
@@ -107,13 +109,15 @@ async function layarPeriksa(s, l) {
   if (k) return [panelKerja(k)];
   const f = { sumber: l.sumber };
   const asal = radio('sumber', 'Berkas ini kamu ambil dari mana?', f, 'sumber', Object.entries(SUMBER), (v) => lakukan(() => repo().jawabSumber(l.id, l.v, v)));
+  const ragu = l.sumber === 'pulih' || !l.sumber ? null : peringatan('Dengan jawaban ini, latihannya tercatat belum membuktikan pemulihan.');
   if (!l.hasil) {
     return [h('p', {}, l.data ? 'Pilih folder hasil pemulihannya, bukan folder yang asli.' : 'Pilih tiga berkas yang baru saja kembali dari cadangan, bukan yang asli.'), asal,
-      l.sumber ? null : hint('Jawab dulu, baru berkasnya bisa dipilih.'), pemilih('hasil', { folder: !!l.data, mati: !l.sumber, terima: periksa(s, l, 'hasil') }), actions(mundur(l))];
+      l.sumber ? ragu : hint('Jawab dulu, baru berkasnya bisa dipilih.'), pemilih('hasil', { folder: !!l.data, mati: !l.sumber, terima: periksa(s, l, 'hasil') }), actions(mundur(l))];
   }
   const rinci = await repo().rincian(l.id);
   return [h('p', { class: 'angka-besar', id: 'ringkas-hasil' }, kalimatSama(l.hasil)), daftarRinci(l.hasil, rinci?.hasil), bedaKenapa(l), lainnya(l.hasil) ? hint(lainnya(l.hasil)) : null, asal,
-    l.sumber === 'pulih' || !l.sumber ? null : peringatan('Dengan jawaban ini, latihannya tercatat belum membuktikan pemulihan.'),
+    hint('Kalau jawabannya diganti, hasil di atas dikosongkan dan berkasnya dipilih lagi.'),
+    ragu,
     actions(button('Lanjut', () => lakukan(() => repo().keLangkah(l.id, l.v, 5)), 'btn--primary', { id: 'maju' }), button('Periksa berkas lain', () => lakukan(() => repo().periksaLagi(l.id, l.v)), '', { id: 'periksa-lagi' }), mundur(l)),
     l.hasil.belum ? hint('Masih mau memulihkan yang belum kembali? Buka langkah sebelumnya dan teruskan waktunya, supaya lamanya tetap jujur.') : null];
 }
@@ -139,7 +143,7 @@ async function layarHasil(s, l) {
   const rinci = await repo().rincian(l.id);
   const d = s.data.get(l.data), kurang = kekurangan(l), ganti = sidikDiganti(d, s.sidik.get(d?.sidik), l), banding = bandingBatas(l, l.batas);
   return [h('p', { class: 'remah' }, h('a', { href: d ? `#/penting/${d.id}` : '#/', id: 'kembali', class: 'tautan' }, `Kembali ke ${d ? d.nama : 'Latihan'}`)),
-    h('div', { class: `rambu ${berhasil(l) ? 'rambu--ya' : 'rambu--belum'}` }, h('h1', {}, kalimatSama(l.hasil)), h('p', { class: 'putusan' }, `${putusan(l)}${kurang.length ? ':' : '.'}`), kurang.length ? h('ul', {}, kurang.map((x) => h('li', {}, x))) : null,
+    h('div', { class: `rambu ${berhasil(l) ? 'rambu--ya' : 'rambu--belum'}` }, h('h1', {}, kalimatSama(l.hasil)), h('p', { class: 'putusan' }, `${putusan(l)}${kurang.length ? ':' : '.'}`), kurang.length ? h('ul', {}, kurang.map((x) => h('li', {}, x))) : null, l.lewat ? h('p', { id: 'tidak-ikut' }, `${tidakIkut(l)}.`) : null,
       h('p', { class: 'rambu-ket' }, `${l.nama}, ${tulisHari(l.tgl)}`)),
     h('div', { class: 'saran' }, h('h2', {}, 'Langkah berikutnya'), h('p', {}, saran(l)), actions(d ? [link('Lembar pulih', `#/penting/${d.id}/lembar`, berhasil(l) ? 'btn--primary' : '', { id: 'ke-lembar' }), link(`Buka ${d.nama}`, `#/penting/${d.id}`)] : link('Catat data penting', '#/penting/baru', berhasil(l) ? 'btn--primary' : '', { id: 'data-baru' }))),
     section('Waktu', daftarBaris([['Lama pemulihan', tulisLamaL(l)], ['Mulai', tulisWaktu(l.mulai)], ['Semua kembali', tulisWaktu(l.kembali)]]),

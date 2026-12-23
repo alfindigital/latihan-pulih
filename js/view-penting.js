@@ -2,7 +2,7 @@
 import { h, button, link, hint, note, peringatan, actions, judul, kembali, section, field, teks, daftarBaris, salin, unduh } from './ui.js';
 import { app, aksi, hooks, idBaru } from './ctx.js';
 import { halamanIsian, konfirmasi, tidakAda, berdampingan, pilihan } from './form.js';
-import { keadaan, riwayat, berjalan, sidikDiganti, urutanHalaman } from './keadaan.js';
+import { keadaan, riwayat, berjalan, urutanHalaman } from './keadaan.js';
 import { tulisHari, hariDari } from './tanggal.js';
 import { tulisMenit } from './waktu.js';
 import { tulisBulat, tulisUkuran } from './angka.js';
@@ -48,23 +48,24 @@ function bagianSidik(s, d) {
       simpan: async (p) => {
         const baris = p.daftar.filter((x) => x.hash).map((x) => [x.letak, x.ukuran, x.ubah, x.hash]);
         await r.simpanSidik({ id, data: d.id, lihat: d.sidik, folder: p.folder, sampah: p.sampah, lewat: p.daftar.length - baris.length }, baris);
-        return `Sidik ${tulisBulat(baris.length)} berkas dicatat. Cocokkan jumlahnya dengan isi foldermu.`;
+        return `Sidik ${tulisBulat(baris.length)} berkas dicatat.`;
       },
     });
   });
   const pilih = pemilih('sidik', { folder: true, terima });
   const terang = hint('Sidik adalah nama, letak, ukuran, tanggal ubah, dan kode SHA-256 tiap berkas. Isi berkasnya tidak disimpan.');
   if (!m) return section('Sidik berkas', d.sidik ? peringatan('Sidiknya rusak atau hilang dari penyimpanan. Catat lagi dari berkas aslinya.') : h('p', {}, 'Pilih berkas asli data ini. Sidiknya dipakai membandingkan saat latihan.'), terang, pilih);
-  return section('Sidik berkas', h('p', { id: 'sidik-kini' }, h('b', {}, `${tulisBulat(m.jumlah)} berkas, ${tulisUkuran(m.byte)}`), `, sidik dicatat ${tulisHari(hariDari(m.at))}.`), terang,
+  return section('Sidik berkas', h('p', { id: 'sidik-kini' }, h('b', {}, `${tulisBulat(m.jumlah)} berkas, ${tulisUkuran(m.byte)}`), `, sidik dicatat ${tulisHari(hariDari(m.at))}.`),
+    h('p', { id: 'sidik-cocokkan' }, `Pastikan foldermu memang berisi ${tulisBulat(m.jumlah + m.lewat + m.sampah)} berkas. Browser bisa melewati folder yang tidak boleh dibuka atau yang letaknya terlalu dalam, tanpa memberi tahu aplikasi.`), terang,
     m.lewat ? hint(`${tulisBulat(m.lewat)} berkas tidak bisa dibaca saat itu dan tidak ikut.`) : null, m.sampah ? hint(`${tulisBulat(m.sampah)} berkas sistem dilewati.`) : null,
     h('details', { id: 'sidik-baru' }, h('summary', {}, 'Catat sidik baru'), h('p', {}, 'Lakukan sesudah berkasnya banyak berubah. Sidik yang sekarang diganti. Latihan yang sedang berjalan tetap memakai sidik lama.'), pilih));
 }
 export function viewSatu(s, id) {
   const d = s.data.get(id);
   if (!d) return tidakAda('Data ini', '#/penting');
-  const D = app.repo.hariIni(), l = riwayat(s, id), x = keadaan(d, l[0], D), sedang = berjalan(s, id)[0], m = s.sidik.get(d.sidik), ganti = l[0] ? sidikDiganti(d, m, l[0]) : '';
+  const D = app.repo.hariIni(), l = riwayat(s, id), m = s.sidik.get(d.sidik), x = keadaan(d, l[0], D, m), sedang = berjalan(s, id)[0];
   const ics = () => aksi(async () => { unduh(namaBerkas(`jadwal-${jadiNama(d.nama) || 'data'}`, x.jadwal.tgl, 'ics'), acara({ id: d.id, nama: d.nama, tgl: x.jadwal.tgl, cadangan: d.cadangan, at: app.repo.now() }), 'text/calendar'); hooks.kabar('Berkas kalender diunduh. Buka berkasnya untuk memasukkannya ke kalendermu.'); });
-  return [kembali('Data penting', '#/penting'), judul(d.nama), h('p', { class: `status status--${x.kelas}` }, `${x.alasan}.`), ganti ? hint(`Catatan: ${ganti}.`) : null,
+  return [kembali('Data penting', '#/penting'), judul(d.nama), h('p', { class: `status status--${x.kelas}` }, `${x.alasan}.`),
     actions(sedang ? link(`Lanjutkan latihan, ${langkahKe(sedang)}`, `#/latihan/${sedang.id}`, 'btn--primary', { id: 'lanjut' }) : m ? mulaiData(d) : null, link('Lembar pulih', `#/penting/${id}/lembar`, '', { id: 'ke-lembar' }), link('Ubah', `#/penting/${id}/ubah`, '', { id: 'ubah' })),
     h('div', { class: 'dua-kolom' }, bagianSidik(s, d),
       section('Rinciannya', daftarBaris([['Tempat asli', d.asal || 'belum diisi'], ['Tempat cadangan', h('span', { class: 'baris-teks' }, d.cadangan.join('\n'))], ['Yang bisa membuka', d.buka || 'belum diisi'], ['Langkah memulihkan', h('span', { class: 'baris-teks' }, d.langkah || 'belum diisi')], ['Ulangi tiap', d.ulang ? `${tulisBulat(d.ulang)} hari` : 'belum diisi'], ['Batas lama pulih', d.batas ? tulisMenit(d.batas) : 'belum diisi']], 'rinci'))),
@@ -80,7 +81,7 @@ export function viewSatu(s, id) {
 export function viewLembar(s, id) {
   const d = s.data.get(id);
   if (!d) return tidakAda('Data ini', '#/penting');
-  const x = susunLembar(d, riwayat(s, id)[0], app.repo.hariIni());
+  const x = susunLembar(d, riwayat(s, id)[0], app.repo.hariIni(), s.sidik.get(d.sidik));
   return [kembali(d.nama, `#/penting/${id}`), judul('Lembar pulih'), actions(button('Cetak', () => window.print(), 'btn--primary', { id: 'cetak' }), button('Salin teksnya', async () => { if (await salin(teksLembar(x))) { hooks.kabar('Teks disalin.'); } }, '', { id: 'salin' })),
     h('article', { class: 'lembar' }, h('h2', {}, x.judul), h('p', { class: 'lembar-pesan' }, x.pesan), h('dl', {}, x.baris.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', { class: 'baris-teks' }, b)))), h('p', { class: 'hint' }, `${x.dibuat}${app.contoh ? '. DATA CONTOH, semuanya karangan.' : '. Tidak memuat kata sandi, kecuali kamu menulisnya sendiri.'}`))];
 }

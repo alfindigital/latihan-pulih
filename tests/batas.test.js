@@ -16,7 +16,7 @@ const larik = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const T = 8e15, H = 'f'.repeat(64);
 const ringkas = (n) => ({ at: T, jumlah: 5000, sama: 0, pindah: 0, beda: 5000, kosong: 5000, takbaca: 0, belum: 0, lain: 5000, lainTakbaca: 5000, sampah: 1e9, simpan: n });
 const latihan = (i, f = {}) => ({
-  id: id('l', i), v: 1e9, at: T, data: id('d', i % 100), kode: '', langkah: 6, sidik: id('s', i % 100), sidikAt: T, unduh: [], tahu: 'ya', tempat: 'flashdisk', ket: x(P.ket), cadanganAt: 1, mulai: T, kembali: T, sumber: 'pulih',
+  id: id('l', i), v: 1e9, at: T, data: id('d', i % 100), kode: '', langkah: 6, sidik: id('s', i % 100), sidikAt: T, lewat: MAKS.sidik, unduh: [], tahu: 'ya', tempat: 'flashdisk', ket: x(P.ket), cadanganAt: 1, mulai: T, kembali: T, sumber: 'pulih',
   hasil: ringkas(500), asli: ringkas(100), wakil: x(P.alasan), ruang: 0, nomor: 1e9 - i, selesai: T, tgl: HARI, nama: x(P.nama), batas: MAKS.batas, ...f,
 });
 // Semua penuh. panjang = letak berkas sepanjang ruang yang tersedia; kalau tidak, nama yang wajar.

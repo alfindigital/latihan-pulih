@@ -84,6 +84,9 @@ export async function hitungBerkas(daftar, maju = () => {}, potong = POTONGAN) {
         byte += d.length;
         maju(i, byte);
       }
+      // Berkas yang tidak terjangkau (misalnya jalur terlalu panjang di Windows) dilaporkan browser berukuran 0 tanpa galat.
+      // Hanya arrayBuffer() dari berkasnya sendiri yang mengaku gagal; slice() diam-diam memberi 0 byte.
+      if (!f.size) s.tambah(new Uint8Array(await f.arrayBuffer()));
       if (s.panjang !== f.size) throw new Error('UkuranBerubah');
       hasil.push({ hash: s.hex() });
     } catch (err) {

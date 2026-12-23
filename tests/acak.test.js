@@ -91,7 +91,7 @@ test('keadaan dan urutan halaman pertama sama dengan hitungan lugu', () => {
       return { id: `l${i}`, data: r(8) ? satu(data).id : '', selesai: beres ? i : null, nomor: beres ? (nomor += 1) : 0, tgl: beres ? hariKe(r(12)) : '', sumber: r(4) ? 'pulih' : 'asli', hasil: { jumlah: 2, sama: r(4) ? 2 : 1 } };
     });
     const kini = r(16);
-    const s = { data: new Map(data.map((d) => [d.id, d])), latihan: new Map([...latihan].sort(() => r(2) - 0.5).map((l) => [l.id, l])) };
+    const s = { data: new Map(data.map((d) => [d.id, d])), sidik: new Map(), latihan: new Map([...latihan].sort(() => r(2) - 0.5).map((l) => [l.id, l])) };
     const dapat = urutanHalaman(s, hariKe(kini));
     const kelas = ['gagal', 'pernah', 'lewat', 'kini', 'sisa'];
     for (const y of dapat) { assert.equal(kelas.indexOf(y.kelas), kelasLugu(y.d, latihan, kini)[0]); ragam.add(y.kelas); }

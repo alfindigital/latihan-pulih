@@ -18,6 +18,8 @@ export function kekurangan(l) {
   if (l.sumber === 'ragu') out.push('asal berkasnya tidak yakin, jadi belum membuktikan pemulihan');
   return out;
 }
+// Berkas yang sejak awal tidak masuk sidik: tidak ikut diperiksa, jadi selalu disebut di samping hasilnya.
+export const tidakIkut = (l) => (l.lewat ? `${tulisBulat(l.lewat)} berkas lain tidak ikut diperiksa karena tidak bisa dibaca saat sidik dicatat` : '');
 // Satu saran, menurut kekurangan yang paling dulu perlu dibereskan. ke = '' kalau tidak ada halaman yang dituju.
 export function saran(l) {
   const r = l.hasil;
@@ -40,12 +42,13 @@ export function sidikDiganti(d, sidik, l) {
 }
 export const KELAS = ['gagal', 'pernah', 'lewat', 'kini', 'sisa'];
 // terakhir: latihan selesai yang paling baru, atau undefined.
-export function keadaan(d, terakhir, hariIni) {
+export function keadaan(d, terakhir, hariIni, sidik) {
   if (!terakhir) return { kelas: 'pernah', alasan: 'Belum pernah dilatih', terakhir: null, jadwal: null };
-  if (!berhasil(terakhir)) return { kelas: 'gagal', alasan: `Latihan terakhir (${tulisHari(terakhir.tgl)}): ${putusan(terakhir).toLowerCase()}, ${kalimatSama(terakhir.hasil)}`, terakhir, jadwal: null };
+  const catatan = [tidakIkut(terakhir), sidikDiganti(d, sidik, terakhir)].filter(Boolean).map((x) => `. ${x[0].toUpperCase()}${x.slice(1)}`).join('');
+  if (!berhasil(terakhir)) return { kelas: 'gagal', alasan: `Latihan terakhir (${tulisHari(terakhir.tgl)}): ${putusan(terakhir).toLowerCase()}, ${kalimatSama(terakhir.hasil)}${catatan}`, terakhir, jadwal: null };
   const j = jadwal(terakhir.tgl, d.ulang, hariIni);
   const kelas = !j || j.sisa > 0 ? 'sisa' : j.sisa === 0 ? 'kini' : 'lewat';
-  return { kelas, alasan: `Berhasil ${tulisHari(terakhir.tgl)}, ${j ? tulisJadwal(j) : 'jadwal ulang belum diisi'}`, terakhir, jadwal: j };
+  return { kelas, alasan: `Berhasil ${tulisHari(terakhir.tgl)}, ${j ? tulisJadwal(j) : 'jadwal ulang belum diisi'}${catatan}`, terakhir, jadwal: j };
 }
 export function urutanHalaman(s, hariIni) {
   const akhir = new Map();
@@ -54,6 +57,6 @@ export function urutanHalaman(s, hariIni) {
     const x = akhir.get(l.data);
     if (!x || selesaiTerbaru(l, x) < 0) akhir.set(l.data, l);
   }
-  return [...s.data.values()].map((d) => ({ d, ...keadaan(d, akhir.get(d.id), hariIni) }))
+  return [...s.data.values()].map((d) => ({ d, ...keadaan(d, akhir.get(d.id), hariIni, s.sidik.get(d.sidik)) }))
     .sort((a, b) => KELAS.indexOf(a.kelas) - KELAS.indexOf(b.kelas) || (a.jadwal?.sisa ?? 1e9) - (b.jadwal?.sisa ?? 1e9) || a.d.nama.localeCompare(b.d.nama, 'id') || (a.d.id < b.d.id ? -1 : 1));
 }

@@ -34,7 +34,7 @@ function serupa(a, b, abai = []) {
 }
 const pilih = (x, o, label) => (typeof x === 'string' && Object.hasOwn(o, x) ? x : tolak(`${label} belum dipilih.`));
 // Tanda keadaan latihan yang dilihat saat pemeriksaan dimulai. Berubah = hasilnya bukan lagi untuk keadaan itu.
-export const tandaPeriksa = (l) => [l.mulai, l.kembali, l.hasil?.at ?? 0, l.asli?.at ?? 0].join(':');
+export const tandaPeriksa = (l) => [l.mulai, l.kembali, l.hasil?.at ?? 0, l.asli?.at ?? 0, l.sumber].join(':');
 // Rincian dipotong supaya muat di ruang yang tersisa.
 function muatkan(baris, sisa) {
   const out = [];
@@ -139,7 +139,7 @@ export function createRepo({ db, now = Date.now, newId = idBaru, onChange = () =
     return { id, v: 1, at, data, jumlah: baris.length, byte: baris.reduce((a, b) => a + b[1], 0), folder: [...(f.folder || '')].slice(0, 100).join(''), sampah: f.sampah || 0, lewat: f.lewat || 0, ruang: new TextEncoder().encode(teks).length, cek: sha256(teks) };
   };
   const latihanBaru = (id, data, m, x = {}) => ({
-    id, v: 1, at: now(), data, kode: '', langkah: 2, sidik: m.id, sidikAt: m.at, unduh: [], tahu: '', tempat: '', ket: '', cadanganAt: null, mulai: null, kembali: null, sumber: '',
+    id, v: 1, at: now(), data, kode: '', langkah: 2, sidik: m.id, sidikAt: m.at, lewat: m.lewat, unduh: [], tahu: '', tempat: '', ket: '', cadanganAt: null, mulai: null, kembali: null, sumber: '',
     hasil: null, asli: null, wakil: '', ruang: 0, nomor: 0, selesai: null, tgl: '', nama: '', batas: null, ...x,
   });
 
@@ -299,19 +299,24 @@ export function createRepo({ db, now = Date.now, newId = idBaru, onChange = () =
     // Ternyata masih ada yang belum kembali: waktunya diteruskan dari mulai yang sama. Hasil pemeriksaan lama tidak berlaku lagi.
     lanjutkanWaktu: (id, v) => ubah(id, v, async (l, s, w) => ({ ...await tanpaHasil(w, l), langkah: 3, kembali: null })),
     ulangiWaktu: (id, v) => ubah(id, v, async (l, s, w) => ({ ...await tanpaHasil(w, l), langkah: 3, mulai: null, kembali: null })),
-    jawabSumber: (id, v, sumber) => ubah(id, v, (l) => ({ ...l, sumber: pilih(sumber, S.SUMBER, 'Asal berkas') })),
+    // Jawaban yang diganti sesudah hasilnya terlihat mengosongkan hasil itu: berkasnya harus dipilih lagi dari tempat yang baru disebut.
+    jawabSumber: (id, v, sumber) => ubah(id, v, async (l, s, w) => {
+      pilih(sumber, S.SUMBER, 'Asal berkas');
+      return l.hasil && l.sumber && l.sumber !== sumber ? { ...await tanpaHasil(w, l), langkah: 4, sumber } : { ...l, sumber };
+    }),
     // Periksa lagi: hasil dan jawaban asalnya dikosongkan, karena berkas yang dipilih berikutnya bisa dari tempat lain.
     periksaLagi: (id, v) => ubah(id, v, async (l, s, w) => ({ ...await tanpaHasil(w, l), langkah: 4 })),
     simpanHasil: (id, tanda, x) => simpanPeriksa('hasil', id, tanda, x),
     simpanAsli: (id, tanda, x) => simpanPeriksa('asli', id, tanda, x),
     rincian: (id) => db.tx('readonly', async (t) => { const r = await t.get('rincian', id); return S.berbentuk('rincian', r) ? r : null; }),
+    // Tanggalnya hari berkasnya kembali, bukan hari tombol selesai ditekan.
     // Membekukan hasil. Nama dan batas ikut disalin, jadi perubahan sesudah ini tidak mengubah hasil lama.
     selesaikan: (id, v) => ubah(id, v, async (l, s, w) => {
       if (!l.hasil || !l.sumber) tolak('Berkas hasil pemulihannya belum diperiksa.');
       const d = s.data.get(l.data);
       await lepasSidik(w, s, l.sidik, { latihan: l.id });
       if (!l.data) await w.del('bekal', l.id);
-      return { ...l, langkah: 6, selesai: now(), tgl: hariIni(), nama: d ? d.nama : S.NAMA_TIGA, batas: d ? d.batas : null, nomor: (riwayat(s)[0]?.nomor || 0) + 1 };
+      return { ...l, langkah: 6, selesai: now(), tgl: hariDari(Math.min(l.kembali, now())), nama: d ? d.nama : S.NAMA_TIGA, batas: d ? d.batas : null, nomor: (riwayat(s)[0]?.nomor || 0) + 1 };
     }),
     // alasan kosong = waktunya mewakili lagi
     tandaiWaktu: (f) => tulis(async (w, s) => {

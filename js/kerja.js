@@ -15,12 +15,15 @@ export function hentikan() {
   kini = null;
 }
 const batal = async () => {
+  if (kini?.tahap === 'simpan') { hooks.kabar('Sudah selesai dibaca dan sedang disimpan, jadi tidak bisa dibatalkan lagi.'); return; }
   hentikan();
   hooks.kabar('Dibatalkan. Tidak ada yang disimpan.');
   await hooks.render();
 };
 async function coba(k) {
   k.tahap = 'simpan';
+  const tombol = document.getElementById('batal-kerja');
+  if (tombol) tombol.disabled = true;
   try {
     const kabar = await k.simpan(k.p);
     if (kini === k) kini = null;
@@ -79,14 +82,14 @@ export function panelKerja(k) {
   if (k.tahap === 'hitung' || k.tahap === 'simpan') {
     return h('div', { class: 'maju', id: 'panel-kerja' }, h('p', {}, h('b', {}, `Membaca berkas: ${k.ket}`)),
       h('progress', { id: 'maju-bar', max: String(k.p.byte || 1), value: String(k.byte), 'aria-label': 'Kemajuan membaca berkas' }), h('p', { id: 'maju-teks' }, kalimatMaju(k)),
-      h('p', { class: 'hint' }, 'Berkasnya hanya dibaca di perangkat ini. Kamu boleh membuka menu lain, asal halaman ini tidak ditutup.'), actions(button('Batal', batal, '', { id: 'batal-kerja' })));
+      h('p', { class: 'hint' }, 'Berkasnya hanya dibaca di perangkat ini. Kamu boleh membuka menu lain, asal halaman ini tidak ditutup.'), actions(button('Batal', batal, '', { id: 'batal-kerja', disabled: k.tahap === 'simpan' })));
   }
   if (k.tahap === 'tanya') {
     const buruk = k.p.daftar.filter((d) => !d.hash);
     const sisa = k.p.daftar.length - buruk.length;
     return h('div', { class: 'awas', id: 'panel-kerja' }, h('p', {}, h('b', {}, `${tulisBulat(buruk.length)} berkas tidak bisa dibaca:`)),
       h('ul', { class: 'daftar-nama' }, buruk.map((d) => h('li', {}, nama(d.letak)))),
-      h('p', {}, sisa ? 'Kalau dilanjutkan, berkas itu tidak ikut diperiksa di latihan mana pun. Mungkin sedang dibuka program lain, atau izinnya terbatas.' : 'Tidak ada berkas yang bisa dibaca, jadi tidak ada yang bisa dicatat.'),
+      h('p', {}, sisa ? 'Kalau dilanjutkan, berkas itu tidak ikut diperiksa di latihan mana pun. Mungkin sedang dibuka program lain, izinnya terbatas, atau letaknya terlalu dalam (di Windows, jalur lengkapnya lebih dari 259 huruf).' : 'Tidak ada berkas yang bisa dibaca, jadi tidak ada yang bisa dicatat.'),
       actions(sisa ? button(`Catat ${tulisBulat(sisa)} berkas, tanpa ${tulisBulat(buruk.length)} itu`, () => coba(k), 'btn--primary', { id: 'lanjut-tanpa' }) : null, button('Batal', batal, '', { id: 'batal-kerja' })));
   }
   return h('div', { id: 'panel-kerja' }, peringatan(k.pesan), actions(k.buntu ? null : button('Coba simpan lagi', () => coba(k), 'btn--primary', { id: 'simpan-lagi' }), button('Buang hasil hitungan ini', batal, '', { id: 'batal-kerja' })));

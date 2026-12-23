@@ -77,7 +77,8 @@ Ada juga batas ruang total untuk nama berkas (24 MB) dan rincian hasil (40 MB). 
 ## Keterbatasan
 
 - Kecepatan membaca berkas besar tergantung perangkat. Selama berjalan, halamannya jangan ditutup.
-- Folder yang tidak boleh dibuka bisa dilewati browser tanpa memberi tahu aplikasi. Cocokkan jumlah berkas di layar dengan isi foldermu.
+- Folder yang tidak boleh dibuka, atau yang letaknya terlalu dalam, bisa dilewati browser tanpa memberi tahu aplikasi. Di Windows itu terjadi kalau jalur lengkapnya lebih dari 259 huruf. Cocokkan jumlah berkas di layar dengan isi foldermu.
+- Berkas yang jalurnya sepanjang itu tertulis "tidak bisa dibaca". Salin foldernya ke letak yang lebih pendek, lalu catat sidiknya dari salinan itu.
 - Di browser yang tidak bisa memilih folder, pilih beberapa berkas sekaligus. Letak foldernya tidak ikut tercatat.
 
 ## Menjalankan sendiri

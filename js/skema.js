@@ -54,7 +54,7 @@ const BENTUK = {
     && atau(r.ulang, (x) => bil(x, 1, MAKS.ulang)) && atau(r.batas, (x) => bil(x, 1, MAKS.batas)) && (r.sidik === '' || id(r.sidik)),
   sidik: (r) => dasar(r) && (r.data === '' || id(r.data)) && bil(r.jumlah, 1, MAKS.sidik) && uk(r.byte) && str(r.folder, 100) && bil(r.sampah, 0, 1e9) && bil(r.lewat, 0, MAKS.sidik) && bil(r.ruang, 2, MAKS.byteSidik) && hash(r.cek),
   latihan: (r) => dasar(r) && (r.data === '' ? /^[A-Z2-9]{4}$/.test(r.kode) && daftar(r.unduh, 3, (x) => typeof x === 'boolean') && r.unduh.length === 3 : id(r.data) && r.kode === '' && Array.isArray(r.unduh) && !r.unduh.length)
-    && id(r.sidik) && ms(r.sidikAt) && bil(r.langkah, r.data ? 2 : 1, 6) && (r.tahu === '' || pilih(r.tahu, TAHU)) && (r.tempat === '' || pilih(r.tempat, TEMPAT)) && (r.tahu === '') === (r.tempat === '') && str(r.ket, P.ket)
+    && id(r.sidik) && ms(r.sidikAt) && bil(r.lewat, 0, MAKS.sidik) && bil(r.langkah, r.data ? 2 : 1, 6) && (r.tahu === '' || pilih(r.tahu, TAHU)) && (r.tempat === '' || pilih(r.tempat, TEMPAT)) && (r.tahu === '') === (r.tempat === '') && str(r.ket, P.ket)
     && (r.tahu === 'ya' ? ms(r.cadanganAt) : r.cadanganAt === null) && atau(r.mulai, ms) && atau(r.kembali, ms) && (r.kembali === null || r.mulai !== null) && (r.langkah < 3 || r.tahu !== '') && (r.langkah < 4 || r.kembali !== null)
     && (r.sumber === '' || pilih(r.sumber, SUMBER)) && atau(r.hasil, ringkas) && atau(r.asli, ringkas) && (r.langkah < 5 || (r.hasil !== null && r.sumber !== '')) && str(r.wakil, P.alasan) && bil(r.ruang, 0, MAKS.byteRinci)
     && (r.selesai === null ? r.langkah < 6 && r.tgl === '' && r.nama === '' && r.nomor === 0 && r.batas === null
