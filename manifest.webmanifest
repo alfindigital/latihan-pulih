@@ -1,0 +1,15 @@
+{
+  "name": "Latihan Pulih",
+  "short_name": "Latihan Pulih",
+  "description": "Coba pulihkan berkas dari cadangan, lalu bandingkan isinya dengan yang asli.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f3ef",
+  "theme_color": "#16150f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

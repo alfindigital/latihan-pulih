@@ -19,7 +19,7 @@ export const MAKS = {
 };
 export const PANJANG = { nama: 80, tempat: 200, buka: 200, langkah: 2000, ket: 200, alasan: 200 };
 // Batas berkas pulihkan diturunkan dari kasus terbesar: semua penuh, teks sepanjang batas dengan huruf 4 byte. Diukur di tests/batas.test.js.
-const BYTE_TERBESAR = { data: 13400, sidik: 1600, latihan: 3300 };
+const BYTE_TERBESAR = { data: 13400, sidik: 800, latihan: 3300 };
 export const MAKS_BEKAL = 60000;
 export const MAKS_BERKAS = Math.ceil((STORES.reduce((a, s) => a + BATAS[s] * BYTE_TERBESAR[s], 0) + MAKS.byteSidik + MAKS.byteRinci + MAKS_BEKAL) * 1.1);
 
@@ -52,7 +52,7 @@ const barisRinci = (b) => Array.isArray(b) && b.length === 7 && Object.hasOwn(KE
 const BENTUK = {
   data: (r) => dasar(r) && str(r.nama, P.nama, 1) && str(r.asal, P.tempat) && daftar(r.cadangan, 3, (x) => str(x, P.tempat, 1)) && r.cadangan.length > 0 && str(r.buka, P.buka) && str(r.langkah, P.langkah)
     && atau(r.ulang, (x) => bil(x, 1, MAKS.ulang)) && atau(r.batas, (x) => bil(x, 1, MAKS.batas)) && (r.sidik === '' || id(r.sidik)),
-  sidik: (r) => dasar(r) && (r.data === '' || id(r.data)) && bil(r.jumlah, 1, MAKS.sidik) && uk(r.byte) && typeof r.folder === 'string' && r.folder.length <= 300 && bil(r.sampah, 0, 1e9) && bil(r.lewat, 0, MAKS.sidik) && bil(r.ruang, 2, MAKS.byteSidik) && hash(r.cek),
+  sidik: (r) => dasar(r) && (r.data === '' || id(r.data)) && bil(r.jumlah, 1, MAKS.sidik) && uk(r.byte) && str(r.folder, 100) && bil(r.sampah, 0, 1e9) && bil(r.lewat, 0, MAKS.sidik) && bil(r.ruang, 2, MAKS.byteSidik) && hash(r.cek),
   latihan: (r) => dasar(r) && (r.data === '' ? /^[A-Z2-9]{4}$/.test(r.kode) && daftar(r.unduh, 3, (x) => typeof x === 'boolean') && r.unduh.length === 3 : id(r.data) && r.kode === '' && Array.isArray(r.unduh) && !r.unduh.length)
     && id(r.sidik) && ms(r.sidikAt) && bil(r.langkah, r.data ? 2 : 1, 6) && (r.tahu === '' || pilih(r.tahu, TAHU)) && (r.tempat === '' || pilih(r.tempat, TEMPAT)) && (r.tahu === '') === (r.tempat === '') && str(r.ket, P.ket)
     && (r.tahu === 'ya' ? ms(r.cadanganAt) : r.cadanganAt === null) && atau(r.mulai, ms) && atau(r.kembali, ms) && (r.kembali === null || r.mulai !== null) && (r.langkah < 3 || r.tahu !== '') && (r.langkah < 4 || r.kembali !== null)
